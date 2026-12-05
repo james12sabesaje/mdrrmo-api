@@ -7,20 +7,14 @@ RUN apt-get update \
    && a2enmod rewrite \
    && rm -rf /var/lib/apt/lists/*
 
-# Apache document root
 ENV APACHE_DOCUMENT_ROOT=/var/www/html
-
-# Copy public API files into Apache's document root
 COPY public/ /var/www/html/
-
-# Keep application/database code outside the public web directory
 COPY src/ /var/www/src/
-
-# Set ownership for the application files
 RUN chown -R www-data:www-data /var/www/html /var/www/src
 
-# Configure Apache to listen on Render's assigned port
-RUN printf '%s\\n' \
+# Start Apache even if the database is temporarily unavailable.
+# The health endpoint reports database readiness separately.
+RUN printf '%s\n' \
    '#!/bin/sh' \
    'set -eu' \
    'PORT="${PORT:-10000}"' \
