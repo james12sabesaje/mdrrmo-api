@@ -29,7 +29,8 @@ RUN printf '%s\n' \
    'sed -ri "s/<VirtualHost \*:80>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-available/000-default.conf' \
    'exec apache2-foreground' \
    > /usr/local/bin/render-entrypoint \
-   && chmod +x /usr/local/bin/render-entrypoint
+   && chmod +x /usr/local/bin/render-entrypoint \
+   && sed -i '/exec apache2-foreground/i php /var/www/src/init_database.php' /usr/local/bin/render-entrypoint
 
 # Document the default container port
 EXPOSE 10000
