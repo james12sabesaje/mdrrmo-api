@@ -211,7 +211,7 @@ try {
            ),
            :description,
            :persons_affected,
-           'reported',
+           'submitted',
            CURRENT_TIMESTAMP,
            CURRENT_TIMESTAMP
        )
