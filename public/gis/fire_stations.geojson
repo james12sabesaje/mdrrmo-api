@@ -1,0 +1,32 @@
+{
+  "type": "FeatureCollection",
+  "source": "OpenStreetMap contributors, ODbL",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          124.98183,
+          10.38492
+        ]
+      },
+      "properties": {
+        "name": "Sogod Fire Station",
+        "municipality": "Sogod",
+        "province": "Southern Leyte",
+        "barangay": "Zone IV (Pob.)",
+        "boundary_check": "Inside supplied boundary",
+        "amenity": "fire_station",
+        "osm_id": "998319896",
+        "osm_type": "way",
+        "source": "OpenStreetMap contributors (ODbL)",
+        "source_url": "https://www.openstreetmap.org/way/998319896",
+        "verification": "Mapped location only; availability, capacity and entrance not independently verified",
+        "address": "Bagares Street, Zone IV",
+        "reference_url": "https://mapcarta.com/W998319896",
+        "location_method": "Published OSM-derived map point, rounded to five decimal places"
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "type": "FeatureCollection",
+  "source": "OpenStreetMap contributors, ODbL",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          124.98011322485215,
+          10.3873263
+        ]
+      },
+      "properties": {
+        "name": "Sogod Central School",
+        "municipality": "Sogod",
+        "province": "Southern Leyte",
+        "barangay": null,
+        "boundary_check": "No match in indicative boundary; verify",
+        "amenity": "evacuation_shelter",
+        "osm_id": "13841591",
+        "osm_type": "relation",
+        "source": "OpenStreetMap contributors (ODbL)",
+        "source_url": "https://www.openstreetmap.org/relation/13841591",
+        "verification": "Historical OSM shelter tagging only; official designation, current availability and capacity unverified",
+        "emergency:social_facility": "shelter",
+        "emergency:social_facility:for": "displaced_people",
+        "location_method": "Interior representative point of mapped shelter footprint, not entrance",
+        "reference_url": "https://github.com/louislemsic/ph-evac-centers"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          124.9820094246713,
+          10.39193695
+        ]
+      },
+      "properties": {
+        "name": "Rizal Gym",
+        "municipality": "Sogod",
+        "province": "Southern Leyte",
+        "barangay": "Rizal",
+        "boundary_check": "Inside supplied boundary",
+        "amenity": "evacuation_shelter",
+        "osm_id": "394105191",
+        "osm_type": "way",
+        "source": "OpenStreetMap contributors (ODbL)",
+        "source_url": "https://www.openstreetmap.org/way/394105191",
+        "verification": "Historical OSM shelter tagging only; official designation, current availability and capacity unverified",
+        "emergency:social_facility": "shelter",
+        "emergency:social_facility:for": "displaced_people",
+        "location_method": "Interior representative point of mapped shelter footprint, not entrance",
+        "reference_url": "https://github.com/louislemsic/ph-evac-centers"
+      }
+    }
+  ]
+}

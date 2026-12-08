@@ -1,0 +1,110 @@
+{
+  "type": "FeatureCollection",
+  "source": "OpenStreetMap contributors, ODbL",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          124.97787,
+          10.38354
+        ]
+      },
+      "properties": {
+        "name": "Sogod District Hospital",
+        "municipality": "Sogod",
+        "province": "Southern Leyte",
+        "barangay": "Zone I (Pob.)",
+        "boundary_check": "Inside supplied boundary",
+        "amenity": "hospital",
+        "osm_id": "1327444655",
+        "osm_type": "way",
+        "source": "OpenStreetMap contributors (ODbL)",
+        "source_url": "https://www.openstreetmap.org/way/1327444655",
+        "verification": "Mapped location only; availability, capacity and entrance not independently verified",
+        "address": "Osmeña Street, Zone I",
+        "reference_url": "https://southernleyte.gov.ph/sdh/",
+        "location_method": "Published OSM-derived map point, rounded to five decimal places"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          124.98169,
+          10.38491
+        ]
+      },
+      "properties": {
+        "name": "Sogod RHU & Birthing Facility",
+        "municipality": "Sogod",
+        "province": "Southern Leyte",
+        "barangay": "Zone IV (Pob.)",
+        "boundary_check": "Inside supplied boundary",
+        "amenity": "clinic",
+        "osm_id": "998316964",
+        "osm_type": "way",
+        "source": "OpenStreetMap contributors (ODbL)",
+        "source_url": "https://www.openstreetmap.org/way/998316964",
+        "verification": "Mapped location only; availability, capacity and entrance not independently verified",
+        "address": "Bagares Street, Zone IV",
+        "reference_url": "https://ntp.doh.gov.ph/view-facility/?id=11688",
+        "location_method": "Published OSM-derived map point, rounded to five decimal places"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          124.9789,
+          10.38342
+        ]
+      },
+      "properties": {
+        "name": "Consuelo K. Tan Medical Center",
+        "municipality": "Sogod",
+        "province": "Southern Leyte",
+        "barangay": "Zone II (Pob.)",
+        "boundary_check": "Inside supplied boundary",
+        "amenity": "hospital",
+        "osm_id": "10688117205",
+        "osm_type": "node",
+        "source": "OpenStreetMap contributors (ODbL)",
+        "source_url": "https://www.openstreetmap.org/node/10688117205",
+        "verification": "Mapped location only; availability, capacity and entrance not independently verified",
+        "address": "Osmeña Street, Zone II",
+        "reference_url": "https://mapcarta.com/N10688117205",
+        "location_method": "Published OSM-derived map point, rounded to five decimal places"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          124.98341,
+          10.38913
+        ]
+      },
+      "properties": {
+        "name": "Christ The Healer Hospital",
+        "municipality": "Sogod",
+        "province": "Southern Leyte",
+        "barangay": null,
+        "boundary_check": "No match in indicative boundary; verify",
+        "amenity": "hospital",
+        "osm_id": "1002478450",
+        "osm_type": "way",
+        "source": "OpenStreetMap contributors (ODbL)",
+        "source_url": "https://www.openstreetmap.org/way/1002478450",
+        "verification": "Mapped location only; availability, capacity and entrance not independently verified",
+        "address": "Rizal Street, Sogod",
+        "reference_url": "https://mapcarta.com/W1002478450",
+        "location_method": "Published OSM-derived map point, rounded to five decimal places"
+      }
+    }
+  ]
+}
