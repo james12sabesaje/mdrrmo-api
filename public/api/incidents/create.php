@@ -178,73 +178,102 @@ try {
 
    $pdo = getDatabaseConnection();
 
-   /*
-    * IMPORTANT:
-    * geom is NOT NULL in your database. Build it from longitude
-    * first, then latitude, using the WGS84 coordinate reference system.
-    *
-    * This INSERT assumes the existing columns are:
-    * emergency_type, latitude, longitude, gps_accuracy, geom,
-    * description, persons_affected, status, reported_at, updated_at.
-    */
-   $sql = "
-       INSERT INTO public.emergency_incidents (
-           emergency_type,
-           latitude,
-           longitude,
-           gps_accuracy,
-           geom,
-           description,
-           persons_affected,
-           status,
-           reported_at,
-           updated_at
-       )
-       VALUES (
-           :emergency_type,
-           :latitude,
-           :longitude,
-           :gps_accuracy,
-           ST_SetSRID(
-               ST_MakePoint(:geom_longitude, :geom_latitude),
-               4326
-           ),
-           :description,
-           :persons_affected,
-           'submitted',
-           CURRENT_TIMESTAMP,
-           CURRENT_TIMESTAMP
-       )
-       RETURNING incident_id, reported_at
-   ";
-
-   $stmt = $pdo->prepare($sql);
-
-   $stmt->execute([
-       ':emergency_type' => $emergencyType,
-       ':latitude' => $latitude,
-       ':longitude' => $longitude,
-       ':gps_accuracy' => $accuracy,
-       ':geom_longitude' => $longitude,
-       ':geom_latitude' => $latitude,
-       ':description' => $description,
-       ':persons_affected' => $personsAffected
-   ]);
-
-   $incident = $stmt->fetch(PDO::FETCH_ASSOC);
-
-   if (!$incident) {
-       throw new RuntimeException(
-           'The database did not return the newly created incident.'
-       );
+   // The browser keeps this UUID across safe retries. Store it separately so
+   // repeated requests return the same committed incident instead of inserting twice.
+   $requestId = trim((string)($_POST['request_id'] ?? ''));
+   if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $requestId)) {
+       respond(422, ['success' => false, 'message' => 'A valid request identifier is required. Please reload the form and try again.']);
    }
 
-   respond(201, [
-       'success' => true,
-       'message' => 'Emergency report submitted successfully.',
-       'incident_id' => (int)$incident['incident_id'],
-       'reported_at' => $incident['reported_at']
-   ]);
+   $pdo->exec("
+       CREATE TABLE IF NOT EXISTS public.emergency_submission_requests (
+           request_id UUID PRIMARY KEY,
+           incident_id BIGINT NOT NULL REFERENCES public.emergency_incidents(incident_id),
+           created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+       )
+   ");
+
+   try {
+       $pdo->beginTransaction();
+
+       $existing = $pdo->prepare("
+           SELECT i.incident_id, i.reported_at
+           FROM public.emergency_submission_requests r
+           JOIN public.emergency_incidents i ON i.incident_id = r.incident_id
+           WHERE r.request_id = :request_id
+           FOR UPDATE OF r
+       ");
+       $existing->execute([':request_id' => $requestId]);
+       $prior = $existing->fetch(PDO::FETCH_ASSOC);
+
+       if ($prior) {
+           $pdo->commit();
+           respond(200, [
+               'success' => true,
+               'duplicate' => true,
+               'persistence_status' => 'committed',
+               'message' => 'This emergency report was already saved.',
+               'incident_id' => (int)$prior['incident_id'],
+               'reported_at' => $prior['reported_at']
+           ]);
+       }
+
+       $sql = "
+           INSERT INTO public.emergency_incidents (
+               emergency_type, latitude, longitude, gps_accuracy, geom,
+               description, persons_affected, status, reported_at, updated_at
+           )
+           VALUES (
+               :emergency_type, :latitude, :longitude, :gps_accuracy,
+               ST_SetSRID(ST_MakePoint(:geom_longitude, :geom_latitude), 4326),
+               :description, :persons_affected, 'submitted',
+               CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+           )
+           RETURNING incident_id, reported_at
+       ";
+
+       $stmt = $pdo->prepare($sql);
+       $stmt->execute([
+           ':emergency_type' => $emergencyType,
+           ':latitude' => $latitude,
+           ':longitude' => $longitude,
+           ':gps_accuracy' => $accuracy,
+           ':geom_longitude' => $longitude,
+           ':geom_latitude' => $latitude,
+           ':description' => $description,
+           ':persons_affected' => $personsAffected
+       ]);
+
+       $incident = $stmt->fetch(PDO::FETCH_ASSOC);
+       if (!$incident) {
+           throw new RuntimeException('PostgreSQL did not return the inserted incident.');
+       }
+
+       $link = $pdo->prepare("
+           INSERT INTO public.emergency_submission_requests (request_id, incident_id)
+           VALUES (:request_id, :incident_id)
+       ");
+       $link->execute([
+           ':request_id' => $requestId,
+           ':incident_id' => (int)$incident['incident_id']
+       ]);
+
+       $pdo->commit();
+
+       respond(201, [
+           'success' => true,
+           'duplicate' => false,
+           'persistence_status' => 'committed',
+           'message' => 'Emergency report submitted successfully.',
+           'incident_id' => (int)$incident['incident_id'],
+           'reported_at' => $incident['reported_at']
+       ]);
+   } catch (Throwable $writeError) {
+       if ($pdo->inTransaction()) {
+           $pdo->rollBack();
+       }
+       throw $writeError;
+   }
 
 } catch (Throwable $e) {
    // Keep detailed errors in Render logs, not in the public response.
