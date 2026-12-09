@@ -196,6 +196,10 @@ try {
    try {
        $pdo->beginTransaction();
 
+       // Serialize concurrent retries for the same UUID before checking/inserting.
+       $lock = $pdo->prepare("SELECT pg_advisory_xact_lock(hashtext(:request_id))");
+       $lock->execute([':request_id' => $requestId]);
+
        $existing = $pdo->prepare("
            SELECT i.incident_id, i.reported_at
            FROM public.emergency_submission_requests r
