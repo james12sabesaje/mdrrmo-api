@@ -142,10 +142,15 @@ try {
        $accuracy = (float)$accuracyRaw;
    }
 
+   // The image bytes are stored in private object storage by the trusted
+   // application backend. Render PostgreSQL stores only the stable photo route.
+   $photoUrl = trim((string)($_POST['photo_url'] ?? ''));
+   if ($photoUrl !== '' && !preg_match('#^/api/incident-photo\\?key=emergency-reports%2F[a-zA-Z0-9._-]+$#', $photoUrl)) {
+       respond(422, ['success' => false, 'message' => 'The photo reference is invalid. Please choose the photo again.']);
+   }
+
    /*
-    * Optional photo:
-    * Validate the uploaded file. This code does not store the photo.
-    * Photo storage needs a separate column or file-storage implementation.
+    * Backward-compatible multipart validation for any older clients.
     */
    if (isset($_FILES['photo']) &&
        $_FILES['photo']['error'] !== UPLOAD_ERR_NO_FILE) {
@@ -194,6 +199,9 @@ try {
        )
    ");
 
+   // Additive migration: existing incident records are preserved.
+   $pdo->exec("ALTER TABLE public.emergency_incidents ADD COLUMN IF NOT EXISTS photo_url TEXT");
+
    try {
        $pdo->beginTransaction();
 
@@ -212,6 +220,10 @@ try {
        $prior = $existing->fetch(PDO::FETCH_ASSOC);
 
        if ($prior) {
+           if ($photoUrl !== '') {
+               $photoUpdate = $pdo->prepare("UPDATE public.emergency_incidents SET photo_url = :photo_url, updated_at = CURRENT_TIMESTAMP WHERE incident_id = :incident_id");
+               $photoUpdate->execute([':photo_url' => $photoUrl, ':incident_id' => (int)$prior['incident_id']]);
+           }
            $pdo->commit();
            respond(200, [
                'success' => true,
@@ -226,15 +238,15 @@ try {
        $sql = "
            INSERT INTO public.emergency_incidents (
                emergency_type, latitude, longitude, gps_accuracy, geom,
-               description, persons_affected, status, reported_at, updated_at
+               description, persons_affected, status, reported_at, updated_at, photo_url
            )
            VALUES (
                :emergency_type, :latitude, :longitude, :gps_accuracy,
                ST_SetSRID(ST_MakePoint(:geom_longitude, :geom_latitude), 4326),
                :description, :persons_affected, 'submitted',
-               CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+               CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, :photo_url
            )
-           RETURNING incident_id, reported_at
+           RETURNING incident_id, reported_at, photo_url
        ";
 
        $stmt = $pdo->prepare($sql);
@@ -246,7 +258,8 @@ try {
            ':geom_longitude' => $longitude,
            ':geom_latitude' => $latitude,
            ':description' => $description,
-           ':persons_affected' => $personsAffected
+           ':persons_affected' => $personsAffected,
+           ':photo_url' => ($photoUrl !== '' ? $photoUrl : null)
        ]);
 
        $incident = $stmt->fetch(PDO::FETCH_ASSOC);
