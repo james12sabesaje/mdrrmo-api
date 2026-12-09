@@ -38,6 +38,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
    ]);
 }
 
+// Reject requests without an idempotency key before validating or writing incident fields.
+$requestId = trim((string)($_POST['request_id'] ?? ''));
+if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $requestId)) {
+   respond(422, ['success' => false, 'message' => 'A valid request identifier is required. Please reload the form and try again.']);
+}
+
 try {
    // db_connection.php is in the repository's src directory.
    require_once __DIR__ . '/../../../src/db_connection.php';
@@ -180,11 +186,6 @@ try {
 
    // The browser keeps this UUID across safe retries. Store it separately so
    // repeated requests return the same committed incident instead of inserting twice.
-   $requestId = trim((string)($_POST['request_id'] ?? ''));
-   if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $requestId)) {
-       respond(422, ['success' => false, 'message' => 'A valid request identifier is required. Please reload the form and try again.']);
-   }
-
    $pdo->exec("
        CREATE TABLE IF NOT EXISTS public.emergency_submission_requests (
            request_id UUID PRIMARY KEY,
